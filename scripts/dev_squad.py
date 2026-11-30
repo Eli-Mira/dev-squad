@@ -10,6 +10,8 @@ Usage:
 import argparse
 import subprocess
 import sys
+import os
+import time
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Literal
@@ -125,8 +127,6 @@ def main():
     args = parser.parse_args()
 
     from pathlib import Path
-    import os
-    import time
 
     t0 = time.time()
     files = scan_files(args.target, args.scope)

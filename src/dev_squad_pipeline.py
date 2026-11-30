@@ -15,6 +15,7 @@ import sys
 import time
 import json
 import asyncio
+import subprocess
 from pathlib import Path
 from dataclasses import dataclass, field, asdict
 from typing import Any
@@ -169,13 +170,16 @@ async def node_scan(state: SquadState) -> SquadState:
 
 
 async def node_review(state: SquadState) -> SquadState:
-    """Step 2: Fan out 4 reviewers in parallel."""
-    tasks = [
-        review_architecture(state),
-        review_quality(state),
-        review_security(state),
-        review_design(state),
-    ]
+    """Step 2: Fan out reviewers in parallel based on focus."""
+    tasks = []
+    if state.focus in ("all", "architecture"):
+        tasks.append(review_architecture(state))
+    if state.focus in ("all", "quality"):
+        tasks.append(review_quality(state))
+    if state.focus in ("all", "security"):
+        tasks.append(review_security(state))
+    if state.focus in ("all", "design"):
+        tasks.append(review_design(state))
     results = await asyncio.gather(*tasks)
     for r in results:
         state.findings.extend(r["findings"])
